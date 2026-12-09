@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="IELTS Quest">
+    <meta name="theme-color" content="#7C5CFC">
     <title>IELTS Quest 8.0</title>
     <!-- Dynamic White Fluffy Cat App Icon & Web App Manifest Injector -->
     <script>
@@ -63,7 +67,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                     },
                     colors: {
                         brand: {
@@ -87,8 +91,10 @@
         }
     </script>
     <style>
+        /* U40 Readable Typography Scale */
         html {
-            font-size: 17px;
+            font-size: 18px;
+            -webkit-text-size-adjust: 100%;
         }
         @media (min-width: 640px) {
             html {
@@ -98,12 +104,18 @@
         html, body {
             overscroll-behavior-y: none;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
+        /* Prevent iOS Safari auto-zoom on form inputs */
+        input, textarea, select {
+            font-size: 16px !important;
+        }
+        /* iPhone 17 Dynamic Island & Home Indicator Safe Areas */
         .safe-top {
             padding-top: max(0.875rem, env(safe-area-inset-top));
         }
         .safe-bottom {
-            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
         }
 
         /* Soft Modern Pill & Card Interactions */
@@ -126,11 +138,14 @@
             box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45);
         }
 
-        /* 3D Flip Card utilities */
-        .perspective-1000 { perspective: 1000px; }
-        .transform-style-3d { transform-style: preserve-3d; }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
+        /* iOS Scroll-Safe Card Flip Transition */
+        @keyframes cardReveal {
+            from { opacity: 0.4; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-card-reveal {
+            animation: cardReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
@@ -182,6 +197,44 @@
         .animate-mascot {
             animation: mascotBob 2.8s ease-in-out infinite;
         }
+
+        /* Quizlet Fullscreen Flashcard Mode */
+        body.card-fullscreen-active {
+            overflow: hidden;
+        }
+        body.card-fullscreen-active #vocab-flashcard-view {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background-color: #F5F6FA;
+            padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)) 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            margin: 0 !important;
+        }
+        html.dark body.card-fullscreen-active #vocab-flashcard-view {
+            background-color: #12131F;
+        }
+        body.card-fullscreen-active #vocab-flashcard-view > div {
+            max-width: 44rem;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        body.card-fullscreen-active #flashcard-touch-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        body.card-fullscreen-active #flashcard-front,
+        body.card-fullscreen-active #flashcard-back {
+            min-height: 54vh;
+        }
     </style>
 </head>
 <body class="bg-[#F5F6FA] text-[#1F2430] dark:bg-[#12131F] dark:text-[#F5F6FA] font-sans antialiased transition-colors duration-200 selection:bg-[#7C5CFC] selection:text-white">
@@ -198,7 +251,7 @@
                     <h3 class="text-lg font-black text-[#1F2430] dark:text-white">+ Thêm từ vựng mới</h3>
                     <p class="text-xs font-bold text-[#6E7485]">Tự động lưu trên thiết bị để học thẻ 3D & ghép từ</p>
                 </div>
-                <button onclick="closeAddVocabModal()" class="w-8 h-8 rounded-full bg-[#F5F6FA] dark:bg-[#25283D] text-[#6E7485] font-black text-sm">✕</button>
+                <button onclick="closeAddVocabModal()" class="w-9 h-9 rounded-full bg-[#F5F6FA] dark:bg-[#25283D] text-[#6E7485] font-black text-sm">✕</button>
             </div>
 
             <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#F5F6FA] dark:bg-[#12131F]">
@@ -360,35 +413,35 @@
         <!-- Main Column -->
         <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
 
-            <!-- Sticky Top HUD Bar -->
-            <header class="sticky top-0 z-30 bg-[#F5F6FA]/90 dark:bg-[#12131F]/90 backdrop-blur-md px-4 sm:px-6 pb-3 safe-top">
+            <!-- Sticky Top HUD Bar (The Coach style: Clean & Distraction-free) -->
+            <header class="sticky top-0 z-30 bg-[#F5F6FA]/95 dark:bg-[#12131F]/95 backdrop-blur-md px-4 sm:px-6 pb-2.5 safe-top border-b border-slate-200/50 dark:border-[#2D3047]/60">
                 <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#35C67E]"></span>
-                            <span id="hud-band-label" class="text-xs sm:text-sm font-extrabold text-[#1F2430] dark:text-white">Tân Binh</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#35C67E] shrink-0"></span>
+                            <span id="hud-band-label" class="text-xs sm:text-sm font-extrabold text-[#1F2430] dark:text-white truncate">Tân Binh</span>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-1.5 sm:gap-2.5">
-                        <div class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]" title="Chuỗi ngày học">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]" title="Chuỗi ngày học">
                             <svg class="w-4 h-4 text-[#FF7A2F]" viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 2.3c.4-.4 1-.1 1 .5 0 2.6 1.7 4.4 3.4 6.2 1.6 1.7 2.8 3.6 2.8 6 0 4-3.4 7-8 7s-8-3-8-7c0-3.2 2-6.1 4.3-8.1.4-.3 1 0 .9.5-.2 1.2.2 2.4 1.1 3 .4.3 1 0 .9-.5-.4-2.8.4-5.7 1.6-7.6z"/></svg>
                             <span id="hud-streak" class="text-xs sm:text-sm font-black text-[#1F2430] dark:text-white">1</span>
                         </div>
-                        <div class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]" title="Kim cương">
+                        <div class="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]" title="Kim cương">
                             <svg class="w-4 h-4 text-[#38B6FF]" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>
-                            <span id="hud-gems" class="text-xs sm:text-sm font-black text-[#1F2430] dark:text-white">50</span>
+                            <span id="hud-gems" class="text-sm font-black text-[#1F2430] dark:text-white">50</span>
                         </div>
                         <div class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]" title="Điểm XP">
                             <svg class="w-4 h-4 text-[#FFB830]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15 9l7 .6-5.3 4.6 1.6 6.8L12 17.3 5.7 21l1.6-6.8L2 9.6 9 9l3-7z"/></svg>
                             <span id="hud-xp" class="text-xs sm:text-sm font-black text-[#1F2430] dark:text-white">0 XP</span>
                         </div>
-                        <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-white flex items-center justify-center" aria-label="Âm thanh" title="Bật/Tắt âm thanh">
+                        <button onclick="toggleSound()" class="w-9 h-9 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-white flex items-center justify-center shrink-0" aria-label="Âm thanh">
                             <span id="mobile-sound-icon" class="inline-flex items-center">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                             </span>
                         </button>
-                        <button onclick="playSfx('click'); toggleDarkMode()" class="px-3 h-9 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#1F2430] dark:text-white" aria-label="Đổi giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
+                        <button onclick="playSfx('click'); toggleDarkMode()" class="px-3 h-9 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#1F2430] dark:text-white shrink-0" aria-label="Đổi giao diện Sáng / Tối">
                             <span id="mobile-theme-icon" class="inline-flex items-center">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                             </span>
@@ -399,32 +452,32 @@
             </header>
 
             <!-- Main Content Area -->
-            <main class="flex-1 pb-24 md:pb-12">
+            <main class="flex-1 pb-28 md:pb-12">
                 <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-5">
 
-                    <!-- ==================== TAB 1: BRIGHT PLAYFUL HOME (DASHBOARD) ==================== -->
-                    <section id="tab-dashboard" class="tab-section space-y-6 animate-fade-in">
+                    <!-- ==================== TAB 1: HOME (DASHBOARD) ==================== -->
+                    <section id="tab-dashboard" class="tab-section space-y-5 animate-fade-in">
 
                         <!-- Vibrant Purple Hero Card with Cute Fluffy White Cat -->
-                        <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7C5CFC] via-[#704FF8] to-[#5B3CE8] text-white p-6 sm:p-7 shadow-xl shadow-[#7C5CFC]/25">
+                        <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7C5CFC] via-[#704FF8] to-[#5B3CE8] text-white p-5 sm:p-7 shadow-xl shadow-[#7C5CFC]/25">
                             <div class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10"></div>
                             <div class="pointer-events-none absolute -bottom-14 left-1/3 w-36 h-36 rounded-full bg-[#D6F848]/15"></div>
 
-                            <div class="relative z-10 flex items-center justify-between gap-4 sm:gap-6">
-                                <div class="space-y-3.5 flex-1 min-w-0">
-                                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
-                                        <span id="hero-level-pill" class="text-xs sm:text-sm font-extrabold tracking-wide text-white">
+                            <div class="relative z-10 flex items-center justify-between gap-3 sm:gap-6">
+                                <div class="space-y-3 flex-1 min-w-0">
+                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm">
+                                        <span id="hero-level-pill" class="text-xs font-extrabold tracking-wide text-white">
                                             Cấp 1 • Tân Binh
                                         </span>
                                     </div>
-                                    <h2 class="text-xl sm:text-3xl font-black tracking-tight leading-tight">
+                                    <h2 class="text-xl sm:text-3xl font-black tracking-tight leading-snug">
                                         Chinh phục Từ vựng & Ngữ pháp IELTS
                                     </h2>
 
                                     <div class="max-w-md space-y-1.5">
                                         <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
                                             <span class="text-base sm:text-lg font-black"><span id="hero-xp-text">0</span> <span class="text-xs font-bold text-white/75">/ 600 XP</span></span>
-                                            <span id="hero-mascot-msg" class="text-white/90 font-bold">Mục tiêu Band 8.0</span>
+                                            <span id="hero-mascot-msg" class="text-white/90 font-bold text-xs sm:text-sm">Mục tiêu Band 8.0</span>
                                         </div>
                                         <div class="w-full bg-black/20 h-3 rounded-full overflow-hidden">
                                             <div id="hero-xp-bar" class="h-full bg-[#D6F848] rounded-full transition-all duration-500" style="width: 10%"></div>
@@ -432,52 +485,41 @@
                                     </div>
 
                                     <div class="pt-1 flex flex-wrap items-center gap-2.5">
-                                        <button onclick="playSfx('click'); switchTab('vocab')" class="btn-game px-5 py-2.5 rounded-full bg-[#D6F848] text-[#1F2430] font-black text-xs sm:text-sm shadow-md shadow-black/15">
+                                        <button onclick="playSfx('click'); switchTab('vocab')" class="btn-game px-5 py-3 rounded-full bg-[#D6F848] text-[#1F2430] font-black text-sm shadow-md shadow-black/15">
                                             Học từ mới →
                                         </button>
-                                        <button onclick="playSfx('click'); switchTab('arena')" class="btn-game px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs sm:text-sm backdrop-blur-sm">
+                                        <button onclick="playSfx('click'); switchTab('arena')" class="btn-game px-4 py-3 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-sm backdrop-blur-sm">
                                             Đấu trường
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- Cute White Fluffy Cat Mascot SVG (Visible on both Mobile & Desktop) -->
+                                <!-- Cute White Fluffy Cat Mascot SVG -->
                                 <div class="shrink-0 animate-mascot">
-                                    <svg class="w-24 h-24 sm:w-[136px] sm:h-[132px]" viewBox="0 0 136 132" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <!-- Sparkles -->
+                                    <svg class="w-20 h-20 sm:w-[136px] sm:h-[132px]" viewBox="0 0 136 132" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M16 26 L18 20 L20 26 L26 28 L20 30 L18 36 L16 30 L10 28 Z" fill="#D6F848"/>
                                         <path d="M118 20 L119.5 16 L121 20 L125 21.5 L121 23 L119.5 27 L118 23 L114 21.5 Z" fill="#D6F848"/>
-                                        <!-- Fluffy White Tail -->
                                         <path d="M94 98 Q116 98 112 78 Q109 68 101 74 Q98 85 90 88 Z" fill="#E3E1EE"/>
-                                        <!-- Left Ear -->
                                         <path d="M36 46 Q31 15 40 12 Q49 10 62 27 Z" fill="#FFFFFF"/>
                                         <path d="M40 41 Q37 20 43 18 Q49 16 58 29 Z" fill="#F9B5BE"/>
-                                        <!-- Right Ear -->
                                         <path d="M100 46 Q105 15 96 12 Q87 10 74 27 Z" fill="#FFFFFF"/>
                                         <path d="M96 41 Q99 20 93 18 Q87 16 78 29 Z" fill="#F9B5BE"/>
-                                        <!-- Chubby White Body -->
                                         <ellipse cx="68" cy="90" rx="30" ry="24" fill="#E6E4F0"/>
                                         <ellipse cx="68" cy="88" rx="29" ry="23" fill="#FFFFFF"/>
-                                        <!-- Bottom Paws -->
                                         <ellipse cx="52" cy="112" rx="9.5" ry="5" fill="#E3E1EE"/>
                                         <ellipse cx="52" cy="111" rx="9" ry="4.5" fill="#FFFFFF"/>
                                         <ellipse cx="84" cy="112" rx="9.5" ry="5" fill="#E3E1EE"/>
                                         <ellipse cx="84" cy="111" rx="9" ry="4.5" fill="#FFFFFF"/>
-                                        <!-- Fluffy Cheeks & Head Outline -->
                                         <path d="M34 55 Q25 58 32 64 Q27 69 37 72 Q47 80 68 80 Q89 80 99 72 Q109 69 104 64 Q111 58 102 55 Q102 26 68 26 Q34 26 34 55 Z" fill="#E6E4F0"/>
                                         <path d="M35 53 Q26 56 33 62 Q28 67 38 70 Q48 78 68 78 Q88 78 98 70 Q108 67 103 62 Q110 56 101 53 Q101 25 68 25 Q35 25 35 53 Z" fill="#FFFFFF"/>
-                                        <!-- Front Little Paws -->
                                         <path d="M55 83 C45 83, 45 96, 55 96" stroke="#DCD9EA" stroke-width="2.6" stroke-linecap="round" fill="none"/>
                                         <path d="M81 83 C91 83, 91 96, 81 96" stroke="#DCD9EA" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-                                        <!-- Warm Brown Eyes -->
                                         <circle cx="52" cy="52" r="6.2" fill="#4D2D12"/>
                                         <circle cx="49.8" cy="49.8" r="2.2" fill="#FFFFFF"/>
                                         <circle cx="84" cy="52" r="6.2" fill="#4D2D12"/>
                                         <circle cx="81.8" cy="49.8" r="2.2" fill="#FFFFFF"/>
-                                        <!-- Rosy Pink Cheeks -->
                                         <ellipse cx="42" cy="62" rx="7.2" ry="4.2" fill="#F9B5BE"/>
                                         <ellipse cx="94" cy="62" rx="7.2" ry="4.2" fill="#F9B5BE"/>
-                                        <!-- Pink Nose & Smile -->
                                         <ellipse cx="68" cy="57" rx="3.6" ry="2.3" fill="#F69CA8"/>
                                         <path d="M61.5 62.5 Q68 68.5 74.5 62.5" stroke="#4D2D12" stroke-width="3" stroke-linecap="round" fill="none"/>
                                     </svg>
@@ -485,13 +527,13 @@
                             </div>
                         </div>
 
-                        <!-- 4 Vibrant Illustrated-Style Module Cards -->
+                        <!-- 4 Vibrant Module Cards -->
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-lg font-black text-[#1F2430] dark:text-white">Lộ trình luyện tập</h3>
                                 <span class="text-xs font-bold text-[#6E7485] dark:text-slate-400">4 kỹ năng cốt lõi</span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <button onclick="playSfx('click'); switchTab('vocab')" class="btn-game relative overflow-hidden p-5 rounded-[24px] bg-gradient-to-br from-[#38B6FF] to-[#1D9BF0] text-white text-left flex items-center gap-4 shadow-lg shadow-[#38B6FF]/25">
                                     <div class="pointer-events-none absolute -right-5 -bottom-6 w-24 h-24 rounded-full bg-white/15"></div>
                                     <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
@@ -502,7 +544,7 @@
                                             <h4 class="text-lg font-black">Kho Từ Vựng</h4>
                                             <span id="card-count-vocab" class="px-2.5 py-0.5 rounded-full bg-white text-[#1D9BF0] text-xs font-black">69 thẻ</span>
                                         </div>
-                                        <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">Thẻ 3D, phiên âm IPA & 2 ví dụ</p>
+                                        <p class="text-sm font-bold text-white/95 mt-1">Thẻ 3D, nghe chậm & 2 ví dụ</p>
                                     </div>
                                 </button>
 
@@ -516,7 +558,7 @@
                                             <h4 class="text-lg font-black">Ngữ Pháp 8.0</h4>
                                             <span id="card-count-grammar" class="px-2.5 py-0.5 rounded-full bg-white text-[#F24B74] text-xs font-black">6 bài</span>
                                         </div>
-                                        <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">Đảo ngữ, phân từ & trắc nghiệm</p>
+                                        <p class="text-sm font-bold text-white/95 mt-1">Đảo ngữ, phân từ & trắc nghiệm</p>
                                     </div>
                                 </button>
 
@@ -530,7 +572,7 @@
                                             <h4 class="text-lg font-black">Đấu Trường</h4>
                                             <span class="px-2.5 py-0.5 rounded-full bg-white text-[#F0821D] text-xs font-black">3 Đợt</span>
                                         </div>
-                                        <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">Ghép nhanh cụm từ đồng nghĩa 8.0</p>
+                                        <p class="text-sm font-bold text-white/95 mt-1">Ghép nhanh cụm từ đồng nghĩa 8.0</p>
                                     </div>
                                 </button>
 
@@ -544,7 +586,7 @@
                                             <h4 class="text-lg font-black">Lò Rèn Câu AI</h4>
                                             <span class="px-2.5 py-0.5 rounded-full bg-white text-[#1EB26B] text-xs font-black">AI</span>
                                         </div>
-                                        <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">Chấm & nâng cấp câu lên 8.0+</p>
+                                        <p class="text-sm font-bold text-white/95 mt-1">Chấm & nâng cấp câu lên 8.0+</p>
                                     </div>
                                 </button>
                             </div>
@@ -555,7 +597,7 @@
                             <div class="flex items-center justify-between">
                                 <div>
                                     <h3 class="text-lg font-black text-[#1F2430] dark:text-white">Thử thách hôm nay</h3>
-                                    <p class="text-xs sm:text-sm font-bold text-[#6E7485] dark:text-slate-400">Hoàn thành để nhận thưởng mỗi ngày</p>
+                                    <p class="text-sm font-bold text-[#6E7485] dark:text-slate-400">Hoàn thành để nhận thưởng mỗi ngày</p>
                                 </div>
                                 <span class="px-3 py-1 rounded-full bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC] text-xs font-extrabold">+💎 & XP</span>
                             </div>
@@ -569,7 +611,7 @@
                                     <span id="stat-band" class="text-2xl font-black">Cấp 1</span>
                                     <svg class="w-5 h-5 opacity-75" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15 9l7 .6-5.3 4.6 1.6 6.8L12 17.3 5.7 21l1.6-6.8L2 9.6 9 9l3-7z"/></svg>
                                 </div>
-                                <p id="stat-rank-name" class="text-xs sm:text-sm font-extrabold opacity-80 mt-1.5">Danh hiệu hiện tại</p>
+                                <p id="stat-rank-name" class="text-sm font-extrabold opacity-85 mt-1.5">Danh hiệu hiện tại</p>
                             </div>
 
                             <div class="rounded-[22px] p-4 bg-[#BAE6FF] dark:bg-[#182938] text-[#1F2430] dark:text-[#BAE6FF]">
@@ -580,7 +622,7 @@
                                     </div>
                                     <svg class="w-5 h-5 opacity-75" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v16H4V4zm3 4v2h10V8H7zm0 4v2h10v-2H7z"/></svg>
                                 </div>
-                                <p class="text-xs sm:text-sm font-extrabold opacity-80 mt-1.5">Từ đã thuộc</p>
+                                <p class="text-sm font-extrabold opacity-85 mt-1.5">Từ đã thuộc</p>
                             </div>
 
                             <div class="rounded-[22px] p-4 bg-[#FFC7DC] dark:bg-[#351B28] text-[#1F2430] dark:text-[#FFC7DC]">
@@ -588,7 +630,7 @@
                                     <span id="stat-grammar" class="text-2xl font-black">0</span>
                                     <svg class="w-5 h-5 opacity-75" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
                                 </div>
-                                <p class="text-xs sm:text-sm font-extrabold opacity-80 mt-1.5">Ngữ pháp đúng</p>
+                                <p class="text-sm font-extrabold opacity-85 mt-1.5">Ngữ pháp đúng</p>
                             </div>
 
                             <div class="rounded-[22px] p-4 bg-[#C4F5DC] dark:bg-[#162F24] text-[#1F2430] dark:text-[#C4F5DC]">
@@ -596,15 +638,15 @@
                                     <span id="stat-bosses" class="text-2xl font-black">0</span>
                                     <svg class="w-5 h-5 opacity-75" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6v7a6 6 0 0 0 12 0V2zM4 22h16v-2H4v2z"/></svg>
                                 </div>
-                                <p id="stat-ai-inline" class="text-xs sm:text-sm font-extrabold opacity-80 mt-1.5">0 lượt rèn AI</p>
+                                <p id="stat-ai-inline" class="text-sm font-extrabold opacity-85 mt-1.5">0 lượt rèn AI</p>
                             </div>
                         </div>
 
                         <!-- Clean Comparison Card -->
                         <div class="card-game bg-white dark:bg-[#1C1E2E] rounded-[24px] p-5 border border-slate-100 dark:border-[#2D3047]">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-base sm:text-lg font-black text-[#1F2430] dark:text-white">Mẹo nâng cấp diễn đạt Band 8.0</h3>
-                                <button onclick="playSfx('click'); rotateDailyTip()" class="btn-game px-4 py-1.5 rounded-full bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC] text-xs font-extrabold">
+                                <h3 class="text-lg font-black text-[#1F2430] dark:text-white">Mẹo nâng cấp diễn đạt Band 8.0</h3>
+                                <button onclick="playSfx('click'); rotateDailyTip()" class="btn-game px-4 py-2 rounded-full bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC] text-xs font-extrabold">
                                     Đổi ví dụ ↻
                                 </button>
                             </div>
@@ -612,22 +654,22 @@
                         </div>
                     </section>
 
-                    <!-- ==================== TAB 2: VOCABULARY DECK ==================== -->
-                    <section id="tab-vocab" class="tab-section hidden space-y-5 animate-fade-in">
-                        <div class="rounded-[26px] bg-gradient-to-r from-[#38B6FF] to-[#4E8CFF] text-white p-5 sm:p-6 shadow-lg shadow-[#38B6FF]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <!-- ==================== TAB 2: VOCABULARY DECK (QUIZLET + ELSA UX) ==================== -->
+                    <section id="tab-vocab" class="tab-section hidden space-y-4 animate-fade-in">
+                        <div class="rounded-[26px] bg-gradient-to-r from-[#38B6FF] to-[#4E8CFF] text-white p-5 sm:p-6 shadow-lg shadow-[#38B6FF]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                             <div>
                                 <p class="text-xs font-extrabold uppercase tracking-wider text-white/85">TỪ ĐIỂN C1–C2</p>
                                 <h2 class="text-2xl font-black tracking-tight mt-0.5">Kho Thẻ Từ Vựng Band 8.0</h2>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 self-start">
-                                <button onclick="playSfx('click'); openAddVocabModal()" class="btn-game px-4 py-2 rounded-full bg-[#D6F848] text-[#1F2430] text-xs font-black shadow-sm">
+                                <button onclick="playSfx('click'); openAddVocabModal()" class="btn-game px-4 py-2.5 rounded-full bg-[#D6F848] text-[#1F2430] text-xs font-black shadow-sm">
                                     + Thêm từ
                                 </button>
                                 <div class="inline-flex p-1 rounded-full bg-black/15">
-                                    <button onclick="playSfx('click'); setVocabView('flashcard')" id="btn-view-flashcard" class="px-4 py-1.5 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm">
+                                    <button onclick="playSfx('click'); setVocabView('flashcard')" id="btn-view-flashcard" class="px-4 py-2 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm">
                                         Thẻ 3D
                                     </button>
-                                    <button onclick="playSfx('click'); setVocabView('list')" id="btn-view-list" class="px-4 py-1.5 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white">
+                                    <button onclick="playSfx('click'); setVocabView('list')" id="btn-view-list" class="px-4 py-2 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white">
                                         Danh sách
                                     </button>
                                 </div>
@@ -638,93 +680,102 @@
                         <div class="card-game bg-white dark:bg-[#1C1E2E] rounded-[24px] p-4 border border-slate-100 dark:border-[#2D3047] space-y-3">
                             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="vocab-topic-pills"></div>
                             <div class="relative pt-2.5 border-t border-slate-100 dark:border-[#2D3047]">
-                                <input type="text" id="vocab-search-input" oninput="handleVocabSearch(this.value)" placeholder="Tìm nhanh từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." class="w-full pl-10 pr-10 py-2.5 rounded-full bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] text-sm font-bold text-[#1F2430] dark:text-white focus:outline-none focus:border-[#7C5CFC]">
-                                <svg class="w-4 h-4 text-[#6E7485] absolute left-3.5 top-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                                <button id="btn-clear-search" onclick="clearVocabSearch()" class="hidden absolute right-3.5 top-[20px] w-6 h-6 rounded-full bg-slate-200 dark:bg-[#25283D] text-xs font-black text-[#6E7485] flex items-center justify-center">✕</button>
+                                <input type="text" id="vocab-search-input" oninput="handleVocabSearch(this.value)" placeholder="Tìm nhanh từ tiếng Anh hoặc nghĩa tiếng Việt..." class="w-full pl-10 pr-10 py-2.5 rounded-full bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] font-bold text-[#1F2430] dark:text-white focus:outline-none focus:border-[#7C5CFC]">
+                        <!-- Flashcard View (Quizlet Swipe + ELSA Slow Audio + Fullscreen Mode) -->
+                        <div id="vocab-flashcard-view" class="space-y-4">
+                            <!-- Quizlet Progress Bar Header -->
+                            <div class="max-w-2xl mx-auto space-y-2">
+                                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#6E7485] dark:text-slate-400">
+                                    <span id="card-counter" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-white">Thẻ 1 / 21</span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="card-status-badge" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]">Đang học</span>
+                                        <button id="btn-toggle-fullscreen" onclick="toggleCardFullscreen()" class="btn-game w-9 h-9 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-white flex items-center justify-center" title="Phóng to toàn màn hình" aria-label="Phóng to toàn màn hình">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200/80 dark:bg-[#2D3047] rounded-full overflow-hidden">
+                                    <div id="vocab-deck-progress" class="h-full bg-[#38B6FF] rounded-full transition-all duration-300" style="width: 5%"></div>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- 3D Flashcard View -->
-                        <div id="vocab-flashcard-view" class="space-y-5">
-                            <div class="flex items-center justify-between text-xs font-extrabold text-[#6E7485] dark:text-slate-400">
-                                <span id="card-counter" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-white">Thẻ 1 / 21</span>
-                                <span id="card-status-badge" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047]">Đang học</span>
-                            </div>
-
-                            <div class="perspective-1000 w-full max-w-2xl mx-auto">
-                                <div id="flashcard-inner" onclick="flipCard()" class="relative w-full min-h-[430px] sm:min-h-[450px] transition-transform duration-500 transform-style-3d cursor-pointer">
+                            <!-- Touch-Swipeable Card (iOS Native Vertical Scroll Safe) -->
+                            <div id="flashcard-touch-zone" class="w-full max-w-2xl mx-auto select-none">
+                                <div id="flashcard-inner" onclick="flipCard()" class="w-full cursor-pointer">
                                     <!-- FRONT -->
-                                    <div class="card-game absolute inset-0 backface-hidden bg-white dark:bg-[#1C1E2E] rounded-[28px] border border-slate-100 dark:border-[#2D3047] p-6 sm:p-8 flex flex-col justify-between">
-                                        <div class="flex items-center justify-between">
-                                            <span id="fc-topic" class="px-3.5 py-1 rounded-full bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC] text-xs font-extrabold">Daily Life & Leisure</span>
-                                            <button onclick="event.stopPropagation(); speakCurrentWord()" class="btn-game w-11 h-11 rounded-full bg-[#38B6FF] text-white shadow-md shadow-[#38B6FF]/30 flex items-center justify-center" title="Nghe phát âm Anh-Anh">
-                                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                                            </button>
+                                    <div id="flashcard-front" class="card-game min-h-[330px] sm:min-h-[390px] bg-white dark:bg-[#1C1E2E] rounded-[28px] border border-slate-100 dark:border-[#2D3047] p-5 sm:p-8 flex flex-col justify-between">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span id="fc-topic" class="px-3 py-1 rounded-full bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC] text-xs font-extrabold truncate max-w-[48%]">Daily Life & Leisure</span>
+                                            <!-- ELSA Speak Dual Audio Buttons: Normal + Slow (0.62x) -->
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <button onclick="event.stopPropagation(); speakCurrentWord(0.95)" class="btn-game h-11 px-3.5 rounded-full bg-[#38B6FF] text-white shadow-md shadow-[#38B6FF]/30 flex items-center gap-1.5 text-xs font-black" title="Nghe tốc độ chuẩn">
+                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                                                    <span>Nghe</span>
+                                                </button>
+                                                <button onclick="event.stopPropagation(); speakCurrentWord(0.62)" class="btn-game h-11 px-3.5 rounded-full bg-[#F1EDFF] dark:bg-[#25283D] text-[#7C5CFC] dark:text-[#A892FF] border border-[#7C5CFC]/25 flex items-center gap-1 text-xs font-black" title="Nghe đọc chậm rõ từng âm tiết">
+                                                    <span>🐢 Chậm</span>
+                                                </button>
+                                            </div>
                                         </div>
 
-                                        <div class="text-center space-y-4 my-auto py-4">
-                                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF0F4] dark:bg-[#FF6B8B]/20 text-xs sm:text-sm text-[#F24B74] dark:text-[#FF8FA8] font-extrabold">
+                                        <div class="text-center space-y-4 my-auto py-5">
+                                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF0F4] dark:bg-[#FF6B8B]/20 text-sm text-[#F24B74] dark:text-[#FF8FA8] font-extrabold">
                                                 <span>Nghĩa gần:</span>
                                                 <strong id="fc-basic">examine in detail</strong>
                                             </div>
                                             <div>
-                                                <h3 id="fc-word" class="text-3xl sm:text-4xl font-black text-[#1F2430] dark:text-white tracking-tight">dissect</h3>
-                                                <p id="fc-phonetic" class="text-sm sm:text-base text-[#7C5CFC] font-extrabold mt-2">/daɪˈsekt/ • Ngoại động từ</p>
+                                                <h3 id="fc-word" class="text-3xl sm:text-4xl font-black text-[#1F2430] dark:text-white tracking-tight leading-tight">dissect</h3>
+                                                <p id="fc-phonetic" class="text-base text-[#7C5CFC] font-extrabold mt-2.5">/daɪˈsekt/ • Ngoại động từ</p>
                                             </div>
                                         </div>
 
-                                        <div class="text-center text-xs sm:text-sm text-[#6E7485] font-bold">
-                                            Chạm vào thẻ để xem nghĩa & 2 ví dụ ↻
-                                        </div>
+                                        <div class="h-1"></div>
                                     </div>
 
-                                    <!-- BACK -->
-                                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-[#7C5CFC] to-[#4E8CFF] text-white rounded-[28px] shadow-xl shadow-[#7C5CFC]/25 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
+                                    <!-- BACK (Clean layout without redundant labels) -->
+                                    <div id="flashcard-back" class="hidden min-h-[330px] sm:min-h-[390px] bg-gradient-to-br from-[#7C5CFC] to-[#4E8CFF] text-white rounded-[28px] shadow-xl shadow-[#7C5CFC]/25 p-5 sm:p-7 flex flex-col justify-between gap-4">
                                         <div class="flex items-center justify-between gap-2 shrink-0">
                                             <span id="fc-pos-badge" class="px-3.5 py-1 rounded-full bg-[#D6F848] text-[#1F2430] text-xs font-black">ĐỘNG TỪ</span>
-                                            <button onclick="event.stopPropagation(); speakCurrentExample()" class="btn-game px-4 py-1.5 rounded-full bg-white text-[#7C5CFC] text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                                                <span>Nghe ví dụ</span>
-                                            </button>
+                                            <div class="flex items-center gap-1.5">
+                                                <button onclick="event.stopPropagation(); speakCurrentExample(0.95)" class="btn-game px-3.5 py-2 rounded-full bg-white text-[#7C5CFC] text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                                                    <span>Nghe VD</span>
+                                                </button>
+                                                <button onclick="event.stopPropagation(); speakCurrentExample(0.65)" class="btn-game px-3 py-2 rounded-full bg-white/20 text-white text-xs font-extrabold">
+                                                    🐢 Chậm
+                                                </button>
+                                            </div>
                                         </div>
 
-                                        <div class="space-y-3 my-auto py-2">
+                                        <div class="space-y-3.5 my-auto py-1">
                                             <div>
-                                                <p class="text-[11px] uppercase tracking-wider text-white/75 font-extrabold">Loại từ & Nghĩa</p>
-                                                <p id="fc-meaning" class="text-lg sm:text-xl font-black text-white mt-0.5">...</p>
+                                                <p id="fc-meaning" class="text-xl sm:text-2xl font-black text-white leading-snug">...</p>
                                             </div>
                                             <div id="fc-collocations-wrap">
-                                                <p class="text-[11px] uppercase tracking-wider text-white/75 font-extrabold">Collocations</p>
+                                                <p class="text-xs uppercase tracking-wider text-white/80 font-extrabold">Collocations</p>
                                                 <div id="fc-collocations" class="flex flex-wrap gap-1.5 mt-1"></div>
                                             </div>
-                                            <div class="p-4 rounded-2xl bg-black/15 backdrop-blur-sm space-y-2">
-                                                <p class="text-[11px] uppercase tracking-wider text-[#D6F848] font-extrabold">Ví dụ sử dụng</p>
-                                                <div id="fc-examples-container" class="space-y-2"></div>
+                                            <div class="p-4 rounded-2xl bg-black/15 backdrop-blur-sm space-y-2.5">
+                                                <div id="fc-examples-container" class="space-y-2.5"></div>
                                             </div>
                                         </div>
 
-                                        <div class="text-center text-xs text-white/90 font-extrabold shrink-0 pt-1">
-                                            Nhấn "Đã thuộc" để nhận +15 XP & +10 💎
-                                        </div>
+                                        <div class="h-1 shrink-0"></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-                                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                                    <button onclick="playSfx('click'); prevCard()" class="btn-game flex-1 sm:flex-none px-5 py-3 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#6E7485] dark:text-slate-200 text-xs font-extrabold">
-                                        ← Trước
+                            <!-- Card Pagination Dots -->
+                            <div id="vocab-pagination-dots" class="max-w-2xl mx-auto flex items-center justify-center gap-1.5 py-1 flex-wrap"></div>
+
+                            <!-- Thumb-Friendly Bottom Controls (Quizlet Style) -->
+                            <div class="max-w-2xl mx-auto">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="playSfx('click'); markVocabStatus('review')" class="btn-game py-4 px-4 rounded-2xl bg-[#FFE97D] text-[#1F2430] text-sm sm:text-base font-black shadow-sm flex items-center justify-center gap-2">
+                                        <span>↺ Ôn lại sau</span>
                                     </button>
-                                    <button onclick="playSfx('click'); nextCard()" class="btn-game flex-1 sm:flex-none px-5 py-3 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#6E7485] dark:text-slate-200 text-xs font-extrabold">
-                                        Sau →
-                                    </button>
-                                </div>
-                                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                                    <button onclick="playSfx('click'); markVocabStatus('review')" class="btn-game flex-1 sm:flex-none px-5 py-3 rounded-full bg-[#FFE97D] text-[#1F2430] text-xs font-black shadow-sm">
-                                        Ôn lại sau
-                                    </button>
-                                    <button onclick="markVocabStatus('mastered')" class="btn-game flex-1 sm:flex-none px-6 py-3 rounded-full bg-[#35C67E] text-white text-xs font-black shadow-md shadow-[#35C67E]/30">
-                                        ✓ Đã thuộc (+15 XP)
+                                    <button onclick="markVocabStatus('mastered')" class="btn-game py-4 px-4 rounded-2xl bg-[#35C67E] text-white text-sm sm:text-base font-black shadow-md shadow-[#35C67E]/30 flex items-center justify-center gap-2">
+                                        <span>✓ Đã thuộc (+15 XP)</span>
                                     </button>
                                 </div>
                             </div>
@@ -745,7 +796,7 @@
                         <div class="card-game bg-white dark:bg-[#1C1E2E] rounded-[24px] border border-slate-100 dark:border-[#2D3047] overflow-hidden">
                             <div class="p-5 border-b border-slate-100 dark:border-[#2D3047] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF9FF] dark:bg-[#171928]">
                                 <div>
-                                    <span id="gr-badge" class="inline-block px-3 py-0.5 rounded-full bg-[#FFE97D] text-[#1F2430] text-[11px] font-black mb-1.5">Band 8.0+</span>
+                                    <span id="gr-badge" class="inline-block px-3 py-0.5 rounded-full bg-[#FFE97D] text-[#1F2430] text-xs font-black mb-1.5">Band 8.0+</span>
                                     <h3 id="gr-title" class="text-lg sm:text-xl font-black text-[#1F2430] dark:text-white">...</h3>
                                 </div>
                                 <button onclick="playSfx('click'); generateAIGrammarQuiz()" id="btn-gen-grammar" class="btn-game px-4 py-2.5 rounded-full bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/25 text-xs font-extrabold self-start sm:self-auto">
@@ -757,41 +808,41 @@
                                 <div class="grid md:grid-cols-2 gap-4">
                                     <div class="space-y-1">
                                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#6E7485]">Tác dụng</h4>
-                                        <p id="gr-desc" class="text-sm sm:text-base font-bold text-[#1F2430] dark:text-slate-300 leading-relaxed"></p>
+                                        <p id="gr-desc" class="text-base font-bold text-[#1F2430] dark:text-slate-300 leading-relaxed"></p>
                                     </div>
                                     <div class="p-4 rounded-2xl bg-[#F1EDFF] dark:bg-[#7C5CFC]/15">
                                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#7C5CFC] mb-1">Công thức chuẩn</h4>
-                                        <p id="gr-formula" class="text-sm font-mono font-extrabold text-[#1F2430] dark:text-white"></p>
+                                        <p id="gr-formula" class="text-sm font-mono font-extrabold text-[#1F2430] dark:text-white leading-relaxed"></p>
                                     </div>
                                 </div>
 
                                 <div class="grid md:grid-cols-2 gap-3.5">
                                     <div class="p-4 rounded-2xl bg-[#FFF0F4] dark:bg-[#FF6B8B]/10">
                                         <span class="text-xs font-black uppercase text-[#F24B74]">Cách viết thông thường</span>
-                                        <p id="gr-ex-basic" class="text-sm sm:text-base font-bold text-[#1F2430] dark:text-slate-300 mt-1"></p>
+                                        <p id="gr-ex-basic" class="text-base font-bold text-[#1F2430] dark:text-slate-300 mt-1.5 leading-relaxed"></p>
                                     </div>
                                     <div class="p-4 rounded-2xl bg-[#EAFBF2] dark:bg-[#35C67E]/10">
                                         <span class="text-xs font-black uppercase text-[#1EB26B] dark:text-[#35C67E]">Nâng cấp Band 8.0+</span>
-                                        <p id="gr-ex-advanced" class="text-sm sm:text-base font-extrabold text-[#1F2430] dark:text-white mt-1"></p>
+                                        <p id="gr-ex-advanced" class="text-base font-extrabold text-[#1F2430] dark:text-white mt-1.5 leading-relaxed"></p>
                                     </div>
                                 </div>
 
-                                <div class="p-4 rounded-2xl bg-[#FFF8DB] dark:bg-[#FFB830]/10 text-xs sm:text-sm font-bold text-[#7A5900] dark:text-[#FFE97D]">
+                                <div class="p-4 rounded-2xl bg-[#FFF8DB] dark:bg-[#FFB830]/10 text-sm font-bold text-[#7A5900] dark:text-[#FFE97D] leading-relaxed">
                                     <strong class="font-black">Lưu ý hay sai:</strong> <span id="gr-mistake"></span>
                                 </div>
 
                                 <div class="pt-4 border-t border-slate-100 dark:border-[#2D3047]">
                                     <div class="flex items-center justify-between mb-3">
-                                        <h4 class="text-sm sm:text-base font-black text-[#1F2430] dark:text-white">Thực hành nhanh (+20 XP)</h4>
+                                        <h4 class="text-base font-black text-[#1F2430] dark:text-white">Thực hành nhanh (+20 XP)</h4>
                                         <span id="quiz-progress-label" class="text-xs font-extrabold text-[#6E7485]">Câu 1 / 2</span>
                                     </div>
 
                                     <div id="grammar-quiz-box" class="space-y-4">
                                         <p id="quiz-question" class="text-base font-extrabold text-[#1F2430] dark:text-white leading-relaxed"></p>
-                                        <div id="quiz-options" class="grid gap-2.5"></div>
+                                        <div id="quiz-options" class="grid gap-3"></div>
                                         <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm font-bold leading-relaxed"></div>
                                         <div class="flex justify-end">
-                                            <button id="btn-next-quiz" onclick="playSfx('click'); nextGrammarQuestion()" class="hidden btn-game px-6 py-3 rounded-full bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/25 text-xs font-black">
+                                            <button id="btn-next-quiz" onclick="playSfx('click'); nextGrammarQuestion()" class="hidden btn-game w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/25 text-sm font-black">
                                                 Câu tiếp theo →
                                             </button>
                                         </div>
@@ -819,7 +870,7 @@
                                     <div id="arena-hearts" class="text-base tracking-wider">❤️❤️❤️</div>
                                 </div>
                                 <div class="flex-1 min-w-[140px] max-w-xs space-y-1">
-                                    <div class="flex items-center justify-between text-[11px] font-extrabold text-white/90">
+                                    <div class="flex items-center justify-between text-xs font-extrabold text-white/90">
                                         <span id="arena-boss-name">Đợt 1 / 3</span>
                                         <span id="arena-boss-hp-text">100%</span>
                                     </div>
@@ -838,30 +889,30 @@
                                     <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
                                 </div>
                                 <h3 class="text-xl font-black">Sẵn sàng vượt qua 3 đợt ghép từ?</h3>
-                                <p class="text-sm text-white/90 max-w-md mx-auto font-bold">
+                                <p class="text-base text-white/95 max-w-md mx-auto font-bold leading-relaxed">
                                     Chọn 1 thẻ <strong class="text-[#D6F848]">Nghĩa cơ bản</strong> bên trái, sau đó chọn từ <strong class="text-white underline">Band 8.0</strong> tương ứng bên phải.
                                 </p>
-                                <button onclick="startArenaGame()" class="btn-game px-8 py-3.5 rounded-full bg-[#D6F848] text-[#1F2430] text-sm font-black shadow-lg shadow-black/15">
+                                <button onclick="startArenaGame()" class="btn-game px-8 py-4 rounded-full bg-[#D6F848] text-[#1F2430] text-base font-black shadow-lg shadow-black/15">
                                     Bắt đầu ngay
                                 </button>
                             </div>
 
                             <div id="arena-board" class="hidden grid grid-cols-2 gap-3 sm:gap-4">
                                 <div class="space-y-2.5">
-                                    <p class="text-xs font-extrabold uppercase text-center text-white/80 tracking-wider">Nghĩa thường gặp</p>
-                                    <div id="arena-col-left" class="space-y-2.5"></div>
+                                    <p class="text-xs font-extrabold uppercase text-center text-white/85 tracking-wider">Nghĩa thường gặp</p>
+                                    <div id="arena-col-left" class="space-y-3"></div>
                                 </div>
                                 <div class="space-y-2.5">
                                     <p class="text-xs font-extrabold uppercase text-center text-[#D6F848] tracking-wider">Từ vựng 8.0</p>
-                                    <div id="arena-col-right" class="space-y-2.5"></div>
+                                    <div id="arena-col-right" class="space-y-3"></div>
                                 </div>
                             </div>
 
                             <div id="arena-result-box" class="hidden py-6 text-center space-y-4 animate-fade-in">
                                 <div id="arena-res-icon" class="text-5xl">🏆</div>
                                 <h3 id="arena-res-title" class="text-2xl font-black text-[#D6F848]">CHIẾN THẮNG!</h3>
-                                <p id="arena-res-desc" class="text-sm text-white/90 font-bold"></p>
-                                <button onclick="startArenaGame()" class="btn-game px-7 py-3 rounded-full bg-[#D6F848] text-[#1F2430] font-black text-xs shadow-md">
+                                <p id="arena-res-desc" class="text-base text-white/95 font-bold"></p>
+                                <button onclick="startArenaGame()" class="btn-game px-7 py-3.5 rounded-full bg-[#D6F848] text-[#1F2430] font-black text-sm shadow-md">
                                     Chơi trận mới
                                 </button>
                             </div>
@@ -877,13 +928,13 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-xs font-extrabold text-[#6E7485]">Câu mẫu:</span>
-                            <button onclick="playSfx('click'); fillSampleInput(0)" class="btn-game text-xs font-extrabold px-4 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
+                            <button onclick="playSfx('click'); fillSampleInput(0)" class="btn-game text-xs font-extrabold px-4 py-2 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
                                 Smartphones & Health
                             </button>
-                            <button onclick="playSfx('click'); fillSampleInput(1)" class="btn-game text-xs font-extrabold px-4 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
+                            <button onclick="playSfx('click'); fillSampleInput(1)" class="btn-game text-xs font-extrabold px-4 py-2 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
                                 Public Transport
                             </button>
-                            <button onclick="playSfx('click'); fillSampleInput(2)" class="btn-game text-xs font-extrabold px-4 py-1.5 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
+                            <button onclick="playSfx('click'); fillSampleInput(2)" class="btn-game text-xs font-extrabold px-4 py-2 rounded-full bg-white dark:bg-[#1C1E2E] shadow-sm border border-slate-100 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200">
                                 Studying Abroad
                             </button>
                         </div>
@@ -891,16 +942,16 @@
                         <div class="card-game bg-white dark:bg-[#1C1E2E] rounded-[24px] p-5 border border-slate-100 dark:border-[#2D3047] space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <label for="ai-sentence-input" class="text-xs font-extrabold uppercase tracking-wider text-[#6E7485]">Câu tiếng Anh của bạn</label>
-                                <select id="ai-context-select" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200 focus:outline-none">
+                                <select id="ai-context-select" class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] text-[#1F2430] dark:text-slate-200 focus:outline-none">
                                     <option value="IELTS Writing Task 2 (Academic)">Writing Task 2</option>
                                     <option value="IELTS Speaking Part 3 (Natural & Idiomatic)">Speaking Part 3</option>
                                 </select>
                             </div>
-                            <textarea id="ai-sentence-input" rows="4" placeholder="Nhập câu tiếng Anh cần nâng cấp... (VD: I think online learning is very convenient because students can study at home.)" class="w-full p-4 rounded-2xl bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] text-sm sm:text-base font-bold text-[#1F2430] dark:text-white focus:outline-none focus:border-[#7C5CFC] resize-y"></textarea>
+                            <textarea id="ai-sentence-input" rows="4" placeholder="Nhập câu tiếng Anh cần nâng cấp... (VD: I think online learning is very convenient because students can study at home.)" class="w-full p-4 rounded-2xl bg-[#F5F6FA] dark:bg-[#12131F] border border-slate-200 dark:border-[#2D3047] font-bold text-[#1F2430] dark:text-white focus:outline-none focus:border-[#7C5CFC] resize-y"></textarea>
 
-                            <div class="flex items-center justify-between gap-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <span class="text-xs font-bold text-[#6E7485]">Gợi ý: 1–4 câu cho kết quả tốt nhất</span>
-                                <button onclick="playSfx('click'); analyzeAndUpgradeSentence()" id="btn-ai-upgrade" class="btn-game px-6 py-3 rounded-full bg-[#7C5CFC] text-white font-black text-xs shadow-md shadow-[#7C5CFC]/25">
+                                <button onclick="playSfx('click'); analyzeAndUpgradeSentence()" id="btn-ai-upgrade" class="btn-game w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#7C5CFC] text-white font-black text-sm shadow-md shadow-[#7C5CFC]/25">
                                     Chấm & Nâng cấp →
                                 </button>
                             </div>
@@ -920,7 +971,7 @@
                                 </div>
                                 <div class="md:col-span-2 bg-[#FFF0F4] dark:bg-[#1C1E2E] rounded-[22px] p-5 border border-[#FFC7DC] dark:border-[#FF6B8B]/30">
                                     <h4 class="text-xs font-black uppercase tracking-wider text-[#F24B74] mb-2">Điểm cần khắc phục</h4>
-                                    <ul id="ai-res-errors" class="text-sm font-bold text-[#1F2430] dark:text-slate-300 space-y-1.5 list-disc list-inside"></ul>
+                                    <ul id="ai-res-errors" class="text-sm sm:text-base font-bold text-[#1F2430] dark:text-slate-300 space-y-2 list-disc list-inside leading-relaxed"></ul>
                                 </div>
                             </div>
 
@@ -930,7 +981,7 @@
                                         <span class="px-3 py-0.5 rounded-full bg-[#38B6FF] text-white text-xs font-black">Band 7.0</span>
                                         <button onclick="copyTextById('ai-res-b7')" class="text-xs text-[#2589F5] hover:underline font-extrabold">Sao chép</button>
                                     </div>
-                                    <p id="ai-res-b7" class="text-sm sm:text-base text-[#1F2430] dark:text-slate-200 leading-relaxed font-bold"></p>
+                                    <p id="ai-res-b7" class="text-base text-[#1F2430] dark:text-slate-200 leading-relaxed font-bold"></p>
                                 </div>
 
                                 <div class="card-game bg-[#EAFBF2] dark:bg-[#1C1E2E] rounded-[22px] p-5 border border-[#9FE8C3] dark:border-[#35C67E]/40 space-y-2">
@@ -938,12 +989,12 @@
                                         <span class="px-3 py-0.5 rounded-full bg-[#35C67E] text-white text-xs font-black">Band 8.0+</span>
                                         <button onclick="copyTextById('ai-res-b8')" class="text-xs text-[#1EB26B] dark:text-[#35C67E] hover:underline font-extrabold">Sao chép</button>
                                     </div>
-                                    <p id="ai-res-b8" class="text-sm sm:text-base text-[#1F2430] dark:text-white leading-relaxed font-extrabold"></p>
+                                    <p id="ai-res-b8" class="text-base text-[#1F2430] dark:text-white leading-relaxed font-extrabold"></p>
                                 </div>
                             </div>
 
                             <div class="card-game bg-white dark:bg-[#1C1E2E] rounded-[22px] p-5 border border-slate-100 dark:border-[#2D3047]">
-                                <h4 class="text-sm font-black text-[#1F2430] dark:text-white mb-3">Từ vựng & Ngữ pháp đã nâng cấp</h4>
+                                <h4 class="text-base font-black text-[#1F2430] dark:text-white mb-3">Từ vựng & Ngữ pháp đã nâng cấp</h4>
                                 <div id="ai-res-upgrades" class="grid sm:grid-cols-2 gap-3"></div>
                             </div>
                         </div>
@@ -953,27 +1004,27 @@
             </main>
         </div>
 
-        <!-- Mobile Bottom Navigation Bar -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1C1E2E]/95 backdrop-blur-md border-t border-slate-100 dark:border-[#2D3047] px-2 pt-2 safe-bottom flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
-            <button onclick="playSfx('click'); switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
-                <span class="text-[11px] font-extrabold">Trang chủ</span>
+        <!-- Mobile Bottom Navigation Bar (Large Touch Targets for iPhone 17) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1C1E2E]/95 backdrop-blur-md border-t border-slate-200/70 dark:border-[#2D3047] px-1.5 pt-2 safe-bottom flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+            <button onclick="playSfx('click'); switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+                <span class="text-xs font-extrabold">Trang chủ</span>
             </button>
-            <button onclick="playSfx('click'); switchTab('vocab')" data-nav="vocab" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
-                <span class="text-[11px] font-extrabold">Từ vựng</span>
+            <button onclick="playSfx('click'); switchTab('vocab')" data-nav="vocab" class="mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
+                <span class="text-xs font-extrabold">Từ vựng</span>
             </button>
-            <button onclick="playSfx('click'); switchTab('grammar')" data-nav="grammar" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                <span class="text-[11px] font-extrabold">Ngữ pháp</span>
+            <button onclick="playSfx('click'); switchTab('grammar')" data-nav="grammar" class="mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="text-xs font-extrabold">Ngữ pháp</span>
             </button>
-            <button onclick="playSfx('click'); switchTab('arena')" data-nav="arena" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                <span class="text-[11px] font-extrabold">Đấu trường</span>
+            <button onclick="playSfx('click'); switchTab('arena')" data-nav="arena" class="mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span class="text-xs font-extrabold">Đấu trường</span>
             </button>
-            <button onclick="playSfx('click'); switchTab('ai-lab')" data-nav="ai-lab" class="mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-                <span class="text-[11px] font-extrabold">AI</span>
+            <button onclick="playSfx('click'); switchTab('ai-lab')" data-nav="ai-lab" class="mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                <span class="text-xs font-extrabold">AI</span>
             </button>
         </nav>
 
@@ -987,7 +1038,7 @@
         const SUN_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
 
         // =========================================================================
-        // 0. CUSTOM VOCABULARY MODAL (ADD SINGLE / BULK DIRECTLY ON DEVICE)
+        // 0. CUSTOM VOCABULARY MODAL
         // =========================================================================
         function openAddVocabModal() {
             document.getElementById('add-vocab-modal').classList.remove('hidden');
@@ -1137,7 +1188,7 @@
         }
 
         // =========================================================================
-        // 1. CURRICULUM DATA (EDITORIAL & IELTS BAND 9.0 STANDARDIZED)
+        // 1. CURRICULUM DATA (69 CARDS + 6 GRAMMAR LESSONS)
         // =========================================================================
 
         const INITIAL_VOCAB = [
@@ -1686,7 +1737,7 @@
                 ]
             },
 
-            // Environment (4 Cards - Upgraded to Full Bilingual 2-Example Format)
+            // Environment (4 Cards)
             {
                 id: 'v1', topic: 'Environment', basic: 'very harmful to', word: 'detrimental to',
                 phonetic: '/ˌdetrɪˈmentl tuː/ • Tính từ', pos: 'Tính từ',
@@ -2268,6 +2319,7 @@
         let vocabViewMode = 'flashcard';
         let currentCardIndex = 0;
         let isCardFlipped = false;
+        let isCardFullscreen = false;
         let currentGrammarIndex = 0;
         let currentQuizIndex = 0;
         let quizAnswered = false;
@@ -2370,6 +2422,9 @@
         }
 
         function switchTab(tabId) {
+            if (isCardFullscreen && tabId !== 'vocab') {
+                setCardFullscreen(false);
+            }
             currentTab = tabId;
             document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
             const activeSection = document.getElementById(`tab-${tabId}`);
@@ -2385,8 +2440,8 @@
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 const isTarget = btn.getAttribute('data-nav') === tabId;
                 btn.className = isTarget
-                    ? 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC]'
-                    : 'mobile-nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[#6E7485] dark:text-slate-400';
+                    ? 'mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl bg-[#F1EDFF] dark:bg-[#7C5CFC]/20 text-[#7C5CFC]'
+                    : 'mobile-nav-btn min-h-[54px] flex-1 flex flex-col items-center justify-center gap-1 px-1 py-1.5 rounded-2xl text-[#6E7485] dark:text-slate-400';
             });
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2410,7 +2465,7 @@
             }, 3000);
         }
 
-        function speakText(text) {
+        function speakText(text, rate = 0.95) {
             if (!('speechSynthesis' in window)) {
                 showToast('Trình duyệt không hỗ trợ phát âm tự động.', 'error');
                 return;
@@ -2418,7 +2473,7 @@
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'en-GB';
-            utterance.rate = 0.95;
+            utterance.rate = rate;
             window.speechSynthesis.speak(utterance);
         }
 
@@ -2463,7 +2518,8 @@
 
             document.getElementById('hud-band-label').textContent = title;
             document.getElementById('hud-streak').textContent = appState.streak;
-            document.getElementById('hud-gems').textContent = appState.gems;
+            const hudGems = document.getElementById('hud-gems');
+            if (hudGems) hudGems.textContent = appState.gems;
             document.getElementById('hud-xp').textContent = `${appState.xp} XP`;
 
             const heroLevel = document.getElementById('hero-level-pill');
@@ -2472,13 +2528,11 @@
             if (heroXp) heroXp.textContent = `${appState.xp}`;
             const heroBar = document.getElementById('hero-xp-bar');
             if (heroBar) heroBar.style.width = `${percent}%`;
-            const heroVocabBadge = document.getElementById('hero-vocab-badge-num');
-            if (heroVocabBadge) heroVocabBadge.textContent = `${totalVocab}`;
             const heroMsg = document.getElementById('hero-mascot-msg');
             if (heroMsg) {
                 heroMsg.textContent = remainingXp > 0
-                    ? `Còn ${remainingXp} XP đạt mốc Band 8.0`
-                    : `Đã chinh phục mốc Band 8.0!`;
+                    ? `Còn ${remainingXp} XP đạt 8.0`
+                    : `Đã đạt mốc Band 8.0!`;
             }
             const cardVocabCount = document.getElementById('card-count-vocab');
             if (cardVocabCount) cardVocabCount.textContent = `${totalVocab} thẻ`;
@@ -2524,10 +2578,10 @@
                 const claimed = appState.claimedQuests.includes(q.id);
                 const pct = Math.round((q.current / q.target) * 100);
                 return `
-                    <div class="p-3.5 rounded-2xl ${done && !claimed ? 'bg-[#FFFBE6] dark:bg-[#2E2918] border border-[#FFE97D]' : 'bg-[#F5F6FA] dark:bg-[#12131F]'} flex items-center justify-between gap-4">
+                    <div class="p-4 rounded-2xl ${done && !claimed ? 'bg-[#FFFBE6] dark:bg-[#2E2918] border border-[#FFE97D]' : 'bg-[#F5F6FA] dark:bg-[#12131F]'} flex items-center justify-between gap-4">
                         <div class="flex-1 min-w-0 space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-sm sm:text-base font-extrabold text-[#1F2430] dark:text-white truncate">${q.title}</h4>
+                                <h4 class="text-base font-extrabold text-[#1F2430] dark:text-white truncate">${q.title}</h4>
                                 <span class="text-xs font-extrabold text-[#6E7485] shrink-0">${q.current}/${q.target}</span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-200/80 dark:bg-[#2D3047] rounded-full overflow-hidden">
@@ -2539,8 +2593,8 @@
                                 claimed
                                 ? `<span class="inline-block px-4 py-2 rounded-full bg-[#EAFBF2] dark:bg-[#35C67E]/20 text-[#1EB26B] dark:text-[#35C67E] text-xs font-black">Đã nhận</span>`
                                 : done
-                                    ? `<button onclick="claimQuest('${q.id}', ${q.rewardGems}, ${q.rewardXp})" class="btn-game px-4 py-2 rounded-full bg-[#D6F848] text-[#1F2430] shadow-sm text-xs font-black">Nhận quà</button>`
-                                    : `<button onclick="playSfx('click'); switchTab('${q.tab}')" class="btn-game px-4 py-2 rounded-full bg-[#7C5CFC] text-white shadow-sm text-xs font-extrabold">Bắt đầu</button>`
+                                    ? `<button onclick="claimQuest('${q.id}', ${q.rewardGems}, ${q.rewardXp})" class="btn-game px-4 py-2.5 rounded-full bg-[#D6F848] text-[#1F2430] shadow-sm text-xs font-black">Nhận quà</button>`
+                                    : `<button onclick="playSfx('click'); switchTab('${q.tab}')" class="btn-game px-4 py-2.5 rounded-full bg-[#7C5CFC] text-white shadow-sm text-xs font-extrabold">Bắt đầu</button>`
                             }
                         </div>
                     </div>
@@ -2566,12 +2620,12 @@
             container.innerHTML = `
                 <div class="p-4 rounded-2xl bg-[#FFF0F4] dark:bg-[#FF6B8B]/10 space-y-1.5">
                     <span class="text-xs font-black text-[#F24B74]">Diễn đạt thường • ${tip.topic}</span>
-                    <p class="text-sm sm:text-base font-bold text-[#1F2430] dark:text-slate-300">"${tip.b5}"</p>
+                    <p class="text-base font-bold text-[#1F2430] dark:text-slate-300 leading-relaxed">"${tip.b5}"</p>
                 </div>
                 <div class="p-4 rounded-2xl bg-[#EAFBF2] dark:bg-[#35C67E]/10 space-y-1.5">
                     <span class="text-xs font-black text-[#1EB26B] dark:text-[#35C67E]">Nâng cấp Band 8.0+</span>
-                    <p class="text-sm sm:text-base font-extrabold text-[#1F2430] dark:text-white">"${tip.b8}"</p>
-                    <p class="text-xs sm:text-sm font-bold text-[#1EB26B] dark:text-[#8EF0BE] pt-1">${tip.note}</p>
+                    <p class="text-base font-extrabold text-[#1F2430] dark:text-white leading-relaxed">"${tip.b8}"</p>
+                    <p class="text-sm font-bold text-[#1EB26B] dark:text-[#8EF0BE] pt-1 leading-relaxed">${tip.note}</p>
                 </div>
             `;
         }
@@ -2582,8 +2636,61 @@
         }
 
         // =========================================================================
-        // 6. VOCABULARY MODULE
+        // 6. VOCABULARY MODULE (QUIZLET SWIPE + ELSA DUAL AUDIO)
         // =========================================================================
+
+        const EXPAND_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+        const SHRINK_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+        function setCardFullscreen(active) {
+            isCardFullscreen = active;
+            document.body.classList.toggle('card-fullscreen-active', isCardFullscreen);
+            const btn = document.getElementById('btn-toggle-fullscreen');
+            if (btn) {
+                btn.innerHTML = isCardFullscreen ? SHRINK_SVG : EXPAND_SVG;
+                btn.title = isCardFullscreen ? 'Thu nhỏ thẻ' : 'Phóng to toàn màn hình';
+            }
+        }
+
+        function toggleCardFullscreen() {
+            playSfx('click');
+            setCardFullscreen(!isCardFullscreen);
+        }
+
+        function initSwipeGestures() {
+            const zone = document.getElementById('flashcard-touch-zone');
+            if (!zone) return;
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let isHorizontalSwipe = null;
+
+            zone.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                isHorizontalSwipe = null;
+            }, { passive: true });
+
+            zone.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 1) return;
+                const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                if (isHorizontalSwipe === null && (dx > 10 || dy > 10)) {
+                    isHorizontalSwipe = dx > dy * 1.3;
+                }
+            }, { passive: true });
+
+            zone.addEventListener('touchend', (e) => {
+                if (!isHorizontalSwipe || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 60) {
+                    playSfx('click');
+                    if (dx < 0) nextCard();
+                    else prevCard();
+                }
+                isHorizontalSwipe = null;
+            }, { passive: true });
+        }
 
         function renderVocabTopics() {
             const all = getAllVocab();
@@ -2595,7 +2702,7 @@
                 const label = t === 'All' ? 'Tất cả' : (t === 'Mastered' ? 'Đã thuộc' : t);
                 const active = selectedVocabTopic === t;
                 return `
-                    <button onclick="playSfx('click'); selectVocabTopic('${t.replace(/'/g, "\\'")}')" class="btn-game px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${
+                    <button onclick="playSfx('click'); selectVocabTopic('${t.replace(/'/g, "\\'")}')" class="btn-game px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap ${
                         active
                         ? 'bg-[#7C5CFC] text-white shadow-sm shadow-[#7C5CFC]/25'
                         : 'bg-[#F5F6FA] dark:bg-[#12131F] text-[#6E7485] dark:text-slate-300 hover:bg-slate-200/70'
@@ -2615,6 +2722,9 @@
         }
 
         function setVocabView(mode) {
+            if (mode !== 'flashcard' && isCardFullscreen) {
+                setCardFullscreen(false);
+            }
             vocabViewMode = mode;
             const fcBtn = document.getElementById('btn-view-flashcard');
             const lsBtn = document.getElementById('btn-view-list');
@@ -2622,28 +2732,74 @@
             const lsView = document.getElementById('vocab-list-view');
 
             if (mode === 'flashcard') {
-                fcBtn.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm';
-                lsBtn.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white';
+                fcBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm';
+                lsBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white';
                 fcView.classList.remove('hidden');
                 lsView.classList.add('hidden');
             } else {
-                lsBtn.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm';
-                fcBtn.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white';
+                lsBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold transition-all bg-white text-[#2589F5] shadow-sm';
+                fcBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold transition-all text-white/90 hover:text-white';
                 lsView.classList.remove('hidden');
                 fcView.classList.add('hidden');
             }
             renderVocabContent();
         }
 
+        function goToCard(index) {
+            const list = getFilteredVocab();
+            if (index < 0 || index >= list.length) return;
+            playSfx('click');
+            currentCardIndex = index;
+            renderVocabContent();
+        }
+
+        function renderPaginationDots(total, current) {
+            const container = document.getElementById('vocab-pagination-dots');
+            if (!container) return;
+            if (total <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const maxVisible = 9;
+            let start = 0;
+            let end = total;
+
+            if (total > maxVisible) {
+                const half = Math.floor(maxVisible / 2);
+                start = Math.max(0, Math.min(current - half, total - maxVisible));
+                end = start + maxVisible;
+            }
+
+            let html = '';
+            for (let i = start; i < end; i++) {
+                const isActive = i === current;
+                html += `
+                    <button onclick="goToCard(${i})" aria-label="Thẻ ${i + 1}" class="transition-all duration-200 rounded-full ${
+                        isActive
+                        ? 'w-6 h-2.5 bg-[#7C5CFC]'
+                        : 'w-2.5 h-2.5 bg-slate-300 dark:bg-slate-600 hover:bg-[#7C5CFC]/60'
+                    }"></button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
         function renderVocabContent() {
             const list = getFilteredVocab();
 
-            const cardInner = document.getElementById('flashcard-inner');
-            if (cardInner) cardInner.classList.remove('rotate-y-180');
+            const frontEl = document.getElementById('flashcard-front');
+            const backEl = document.getElementById('flashcard-back');
+            if (frontEl) frontEl.classList.remove('hidden');
+            if (backEl) backEl.classList.add('hidden');
             isCardFlipped = false;
+
+            const deckBar = document.getElementById('vocab-deck-progress');
 
             if (list.length === 0) {
                 document.getElementById('card-counter').textContent = '0 / 0';
+                if (deckBar) deckBar.style.width = '0%';
+                renderPaginationDots(0, 0);
                 document.getElementById('fc-topic').textContent = 'Trống';
                 document.getElementById('fc-basic').textContent = '—';
                 document.getElementById('fc-word').textContent = 'Chưa có thẻ ở mục này';
@@ -2658,23 +2814,26 @@
                 const isMastered = appState.masteredIds.includes(item.id);
 
                 document.getElementById('card-counter').textContent = `Thẻ ${currentCardIndex + 1} / ${list.length}`;
+                if (deckBar) deckBar.style.width = `${Math.round(((currentCardIndex + 1) / list.length) * 100)}%`;
+                renderPaginationDots(list.length, currentCardIndex);
+
                 const badge = document.getElementById('card-status-badge');
-                badge.textContent = isMastered ? '👑 Đã Sưu Tầm' : '⚡ Chưa Mở Khóa';
+                badge.textContent = isMastered ? '👑 Đã Thuộc' : '⚡ Đang Học';
                 badge.className = isMastered
-                    ? 'px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-black'
-                    : 'px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 font-extrabold';
+                    ? 'px-3.5 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-black'
+                    : 'px-3.5 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold';
 
                 document.getElementById('fc-topic').textContent = item.topic;
                 document.getElementById('fc-basic').textContent = item.basic;
                 document.getElementById('fc-word').textContent = item.word;
                 document.getElementById('fc-phonetic').textContent = item.phonetic;
                 document.getElementById('fc-pos-badge').textContent = item.pos ? `★ ${item.pos.toUpperCase()}` : '★ THẺ HIẾM C1–C2';
-                document.getElementById('fc-meaning').textContent = item.pos ? `${item.pos}: ${item.meaning}` : item.meaning;
+                document.getElementById('fc-meaning').textContent = item.meaning;
 
                 const collocs = item.collocations || [];
                 document.getElementById('fc-collocations-wrap').classList.toggle('hidden', collocs.length === 0);
                 document.getElementById('fc-collocations').innerHTML = collocs
-                    .map(c => `<span class="px-2.5 py-1 rounded-xl bg-white/20 border border-white/30 text-xs font-extrabold text-white">${c}</span>`)
+                    .map(c => `<span class="px-3 py-1 rounded-xl bg-white/20 border border-white/30 text-xs sm:text-sm font-extrabold text-white">${c}</span>`)
                     .join('');
 
                 const examplesList = Array.isArray(item.examples) && item.examples.length > 0
@@ -2682,23 +2841,23 @@
                     : [{ en: item.example, vi: '' }];
 
                 document.getElementById('fc-examples-container').innerHTML = examplesList.map((ex, idx) => `
-                    <div class="${idx > 0 ? 'pt-2 border-t border-white/15' : ''}">
+                    <div class="${idx > 0 ? 'pt-2.5 border-t border-white/15' : ''}">
                         <div class="flex items-start justify-between gap-2">
-                            <p class="text-xs sm:text-sm text-white leading-relaxed font-bold">
+                            <p class="text-sm sm:text-base text-white leading-relaxed font-bold">
                                 <span class="text-[#D6F848] font-black">VD${examplesList.length > 1 ? ' ' + (idx + 1) : ''}:</span> ${ex.en}
                             </p>
-                            <button onclick="event.stopPropagation(); speakText('${ex.en.replace(/'/g, "\\'")}')" class="shrink-0 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center" title="Nghe câu này">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <button onclick="event.stopPropagation(); speakText('${ex.en.replace(/'/g, "\\'")}', 0.95)" class="shrink-0 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center" title="Nghe câu này">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                             </button>
                         </div>
-                        ${ex.vi ? `<p class="text-xs text-white/85 font-semibold mt-0.5 italic">→ ${ex.vi}</p>` : ''}
+                        ${ex.vi ? `<p class="text-xs sm:text-sm text-white/90 font-semibold mt-1 italic leading-relaxed">→ ${ex.vi}</p>` : ''}
                     </div>
                 `).join('');
             }
 
             const listContainer = document.getElementById('vocab-list-view');
             if (list.length === 0) {
-                listContainer.innerHTML = `<div class="col-span-2 text-center py-12 text-slate-400 text-sm font-bold">Chưa có thẻ từ vựng nào trong bộ lọc này.</div>`;
+                listContainer.innerHTML = `<div class="col-span-2 text-center py-12 text-slate-400 text-base font-bold">Chưa có thẻ từ vựng nào trong bộ lọc này.</div>`;
             } else {
                 listContainer.innerHTML = list.map(item => {
                     const isMastered = appState.masteredIds.includes(item.id);
@@ -2710,33 +2869,38 @@
                             <div class="space-y-2.5">
                                 <div class="flex items-start justify-between gap-2">
                                     <div>
-                                        <span class="text-[11px] font-black uppercase text-[#7C5CFC]">${item.topic}</span>
-                                        <h4 class="text-lg font-black text-[#1F2430] dark:text-white">${item.word}</h4>
-                                        <p class="text-xs sm:text-sm font-bold text-[#6E7485]">${item.phonetic}</p>
+                                        <span class="text-xs font-black uppercase text-[#7C5CFC]">${item.topic}</span>
+                                        <h4 class="text-xl font-black text-[#1F2430] dark:text-white">${item.word}</h4>
+                                        <p class="text-sm font-bold text-[#6E7485]">${item.phonetic}</p>
                                     </div>
-                                    <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" class="btn-game w-9 h-9 rounded-full bg-[#38B6FF] text-white shadow-sm flex items-center justify-center shrink-0" title="Nghe phát âm">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                                    </button>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button onclick="speakText('${item.word.replace(/'/g, "\\'")}', 0.95)" class="btn-game w-10 h-10 rounded-full bg-[#38B6FF] text-white shadow-sm flex items-center justify-center" title="Nghe chuẩn">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                                        </button>
+                                        <button onclick="speakText('${item.word.replace(/'/g, "\\'")}', 0.62)" class="btn-game h-10 px-2.5 rounded-full bg-[#F1EDFF] dark:bg-[#25283D] text-[#7C5CFC] text-xs font-black" title="Nghe chậm">
+                                            🐢
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="text-xs sm:text-sm font-bold">
-                                    ${item.pos ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFE97D] text-[#1F2430] mr-1">${item.pos}</span>` : ''}
+                                <div class="text-sm sm:text-base font-bold leading-relaxed">
+                                    ${item.pos ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFE97D] text-[#1F2430] text-xs mr-1.5">${item.pos}</span>` : ''}
                                     <strong class="text-[#1EB26B] dark:text-[#35C67E]">${item.meaning}</strong>
                                 </div>
-                                <div class="space-y-1.5">
+                                <div class="space-y-2">
                                     ${examplesList.map((ex, i) => `
-                                        <div class="text-xs bg-[#F5F6FA] dark:bg-[#12131F] rounded-xl p-2.5 border-l-2 border-[#7C5CFC]">
+                                        <div class="text-sm bg-[#F5F6FA] dark:bg-[#12131F] rounded-xl p-3 border-l-2 border-[#7C5CFC] leading-relaxed">
                                             <p class="font-bold text-[#1F2430] dark:text-slate-100">${examplesList.length > 1 ? `VD ${i + 1}: ` : ''}${ex.en}</p>
-                                            ${ex.vi ? `<p class="text-[#6E7485] dark:text-slate-400 mt-0.5 italic">${ex.vi}</p>` : ''}
+                                            ${ex.vi ? `<p class="text-[#6E7485] dark:text-slate-400 mt-1 italic">${ex.vi}</p>` : ''}
                                         </div>
                                     `).join('')}
                                 </div>
                             </div>
-                            <div class="pt-2 border-t border-slate-100 dark:border-[#2D3047] flex items-center justify-between gap-2">
+                            <div class="pt-2.5 border-t border-slate-100 dark:border-[#2D3047] flex items-center justify-between gap-2">
                                 ${item.isUserCreated
                                     ? `<button onclick="deleteCustomVocabById('${item.id}')" class="text-xs font-extrabold text-[#F24B74] hover:underline">Xóa thẻ</button>`
                                     : `<span></span>`
                                 }
-                                <button onclick="toggleMasteredById('${item.id}')" class="btn-game text-xs font-black px-4 py-1.5 rounded-full ${
+                                <button onclick="toggleMasteredById('${item.id}')" class="btn-game text-xs sm:text-sm font-black px-4 py-2 rounded-full ${
                                     isMastered
                                     ? 'bg-[#35C67E] text-white'
                                     : 'bg-[#F5F6FA] dark:bg-[#25283D] text-[#1F2430] dark:text-slate-200'
@@ -2755,7 +2919,19 @@
             if (list.length === 0) return;
             playSfx('flip');
             isCardFlipped = !isCardFlipped;
-            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+            const frontEl = document.getElementById('flashcard-front');
+            const backEl = document.getElementById('flashcard-back');
+            if (isCardFlipped) {
+                frontEl.classList.add('hidden');
+                backEl.classList.remove('hidden', 'animate-card-reveal');
+                void backEl.offsetWidth;
+                backEl.classList.add('animate-card-reveal');
+            } else {
+                backEl.classList.add('hidden');
+                frontEl.classList.remove('hidden', 'animate-card-reveal');
+                void frontEl.offsetWidth;
+                frontEl.classList.add('animate-card-reveal');
+            }
         }
 
         function nextCard() {
@@ -2772,14 +2948,14 @@
             renderVocabContent();
         }
 
-        function speakCurrentWord() {
+        function speakCurrentWord(rate = 0.95) {
             const list = getFilteredVocab();
-            if (list[currentCardIndex]) speakText(list[currentCardIndex].word);
+            if (list[currentCardIndex]) speakText(list[currentCardIndex].word, rate);
         }
 
-        function speakCurrentExample() {
+        function speakCurrentExample(rate = 0.95) {
             const list = getFilteredVocab();
-            if (list[currentCardIndex]) speakText(list[currentCardIndex].example);
+            if (list[currentCardIndex]) speakText(list[currentCardIndex].example, rate);
         }
 
         function markVocabStatus(status) {
@@ -3229,12 +3405,12 @@ Analyze the user's English text for ${context}. Provide explanations in clear Vi
                 document.getElementById('ai-res-b8').textContent = data.band8Version;
                 document.getElementById('ai-res-upgrades').innerHTML = (data.keyUpgrades || []).map(u => `
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
-                        <div class="text-xs">
+                        <div class="text-sm">
                             <span class="line-through text-rose-500">${u.from}</span>
                             <span class="mx-1.5 text-slate-400">→</span>
                             <strong class="text-emerald-600 dark:text-emerald-400">${u.to}</strong>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">${u.reason}</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${u.reason}</p>
                     </div>
                 `).join('');
 
@@ -3305,7 +3481,13 @@ Analyze the user's English text for ${context}. Provide explanations in clear Vi
             renderVocabContent();
             renderGrammarTopics();
             renderActiveGrammarLesson();
+            initSwipeGestures();
             switchTab('dashboard');
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isCardFullscreen) {
+                    setCardFullscreen(false);
+                }
+            });
         };
     </script>
 </body>
